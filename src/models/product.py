@@ -1,14 +1,22 @@
-from src.models.exceptions import NegativePriceError, InsufficientStockError, ValidationError
+from src.models.exceptions import (
+    NegativePriceError,
+    InsufficientStockError,
+    ValidationError,
+)
+from dataclasses import dataclass
 
+
+@dataclass
 class Product:
+    name: str
+    price: float
+    quantity: int = 0
 
-    def __init__(self, name, price, quantity):
-        if price < 0:
-            raise NegativePriceError("Цена не может быть отрицательной")
-
-        self.name = name
-        self.price = price
-        self.quantity = quantity
+    def __post_init__(self):
+        if self.price < 0:
+            raise ValueError("Цена не может быть отрицательной")
+        if self.quantity < 0:
+            raise ValueError("Количество не может быть отрицательным")
 
     def get_total_price(self):
         return self.price * self.quantity
@@ -24,7 +32,9 @@ class Product:
         return self.name == other.name and self.price == other.price
 
     def __str__(self):
-        return f"Товар: {self.name}, Цена: {self.price} руб., Количество: {self.quantity}"
+        return (
+            f"Товар: {self.name}, Цена: {self.price} руб., Количество: {self.quantity}"
+        )
 
     def reduce_stock(self, requested_quantity):
         if requested_quantity < 0:
@@ -37,9 +47,21 @@ class Product:
 
     def __repr__(self):
         return f"Product('{self.name}', {self.price}, {self.quantity})"
-    
+
     def set_price(self, price):
         if price < 0:
             raise ValidationError("Цена не может быть отрицательной")
         else:
             self.price = price
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(
+            name=data["name"],
+            price=data["price"],
+            quantity=data["quantity"]
+            )
+
+    @staticmethod
+    def calculate_discount(price, discount_percent):
+        return price * (1 - discount_percent / 100)
