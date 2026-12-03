@@ -1,5 +1,7 @@
 from src.models.product import Product
 
+
+
 raw_products = [
     {"name": "Ноутбук", "price": 1000, "quantity": 10},
     {"name": "Мышь", "price": 500, "quantity": 20},
