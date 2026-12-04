@@ -3,11 +3,12 @@ from src.models.exceptions import (
     InsufficientStockError,
     ValidationError,
 )
+from src.models.mixins import LoggableMixin
 from dataclasses import dataclass
 
 
 @dataclass
-class Product:
+class Product(LoggableMixin):
     name: str
     price: float
     quantity: int = 0
@@ -17,6 +18,7 @@ class Product:
             raise ValueError("Цена не может быть отрицательной")
         if self.quantity < 0:
             raise ValueError("Количество не может быть отрицательным")
+        self.log(f"Создан товар: {self.name}, цена: {self.price}")
 
     def get_total_price(self):
         return self.price * self.quantity

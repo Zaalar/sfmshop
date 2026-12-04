@@ -2,9 +2,10 @@ from datetime import datetime
 
 from src.models.exceptions import InvalidOrderError
 from src.models.product import Product
+from src.models.mixins import LoggableMixin
 
 
-class Order:
+class Order(LoggableMixin):
     def __init__(self, products, order_id=None, user=None, created_at=None):
         if not products:
             raise InvalidOrderError("Заказ невалиден: пустой список товаров")
@@ -15,6 +16,7 @@ class Order:
             self.created_at = datetime.strptime(created_at, "%Y-%m-%d")
         else:
             self.created_at = created_at
+        self.log(f"Создан заказ: {self.order_id}")
 
     def __str__(self):
         user_name = self.user.name if self.user is not None else "не указан"
