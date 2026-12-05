@@ -3,21 +3,18 @@ from src.models.exceptions import (
     InsufficientStockError,
     ValidationError,
 )
-from src.models.mixins import LoggableMixin
+from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from dataclasses import dataclass
 
 
 @dataclass
-class Product(LoggableMixin):
+class Product(LoggableMixin, ValidatableMixin, SerializableMixin):
     name: str
     price: float
     quantity: int = 0
 
     def __post_init__(self):
-        if self.price < 0:
-            raise ValueError("Цена не может быть отрицательной")
-        if self.quantity < 0:
-            raise ValueError("Количество не может быть отрицательным")
+        self.validate()
         self.log(f"Создан товар: {self.name}, цена: {self.price}")
 
     def get_total_price(self):
@@ -50,12 +47,17 @@ class Product(LoggableMixin):
     def __repr__(self):
         return f"Product('{self.name}', {self.price}, {self.quantity})"
 
-    def set_price(self, price):
+    def set_pric(self, price):
         if price < 0:
             raise ValidationError("Цена не может быть отрицательной")
         else:
             self.price = price
-
+    def validate(self):
+        if self.price < 0:
+            raise ValueError("Цена не может быть отрицательной")
+        if self.quantity < 0:
+            raise ValueError("Количество не может быть отрицательным")
+        return True
     @classmethod
     def from_dict(cls, data):
         return cls(

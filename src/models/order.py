@@ -1,11 +1,13 @@
 from datetime import datetime
+import json
 
 from src.models.exceptions import InvalidOrderError
 from src.models.product import Product
-from src.models.mixins import LoggableMixin
+from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 
 
-class Order(LoggableMixin):
+
+class Order(LoggableMixin, ValidatableMixin, SerializableMixin):
     def __init__(self, products, order_id=None, user=None, created_at=None):
         if not products:
             raise InvalidOrderError("Заказ невалиден: пустой список товаров")
@@ -40,3 +42,28 @@ class Order(LoggableMixin):
         if not isinstance(product, Product):
             raise TypeError("Можно добавить только объект Product")
         self.products.append(product)
+
+    def validate(self):
+        if not self.products:
+            raise ValueError("Заказ не может быть пустым")
+        if self.calculate_total() < 0:
+            raise ValueError("Сумма заказа не может быть отрицательной")
+        return True
+
+    def to_json(self):
+        user_value = self.user.name if hasattr(self.user, "name") else self.user
+        products_value = [
+            p.name if hasattr(p, "name") else str(p) for p in self.products
+        ]
+        return json.dumps(
+            {
+                "class": self.__class__.__name__,
+                "data": {
+                    "order_id": self.order_id,
+                    "user": user_value,
+                    "products": products_value,
+                    "total": self.calculate_total(),
+                },
+            },
+            ensure_ascii=False,
+        )
