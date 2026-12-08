@@ -12,7 +12,7 @@ from src.database.connection import (
     create_order
     )
 from src.models.product import Product
-from src.models.order import Order
+from src.models.order import Order, OrderCalculator
 class ProductCreate(BaseModel):
     name: str
     price: float
@@ -186,7 +186,7 @@ def post_oders(order: OrderCreate):
         if product is None:
             raise HTTPException(status_code=404, detail="Товар не найден")
         product_obj = Product(product[1], product[2], order.quantity)
-        total = Order([product_obj]).calculate_total()
+        total = OrderCalculator.calculate_total(Order([product_obj]))
         new_order_id = create_order(conn, order.user_id, total)
         if new_order_id is None:
             raise HTTPException(status_code=500, detail="Не удалось создать заказ")
