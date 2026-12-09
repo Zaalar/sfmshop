@@ -4,10 +4,11 @@ import json
 from src.models.exceptions import InvalidOrderError
 from src.models.product import Product
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
+from src.models.metaclasses import ModelMeta
 
 
 
-class Order(LoggableMixin, ValidatableMixin, SerializableMixin):
+class Order(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelMeta):
     def __init__(self, products, order_id=None, user=None, created_at=None):
         if not products:
             raise InvalidOrderError("Заказ невалиден: пустой список товаров")

@@ -7,6 +7,7 @@ from src.models.exceptions import (
 )
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from src.models.metaclasses import ModelMeta
+from src.models.descriptors import PositiveNumber
 from dataclasses import dataclass
 
 class DiscountStrategy(ABC):
@@ -28,15 +29,16 @@ class FixedDiscount(DiscountStrategy):
     def apply(self, price: float) -> float:
         return max(0, price - self.amount)
 
-@dataclass
 class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelMeta):
-    name: str
-    price: float
-    quantity: int = 0
-
-    def __post_init__(self):
-        self.validate()
+    price = PositiveNumber("_price")
+    quantity = PositiveNumber("_quantity")
+    def __init__(self, name: str, price: float, quantity: int = 0):
+        self.name = name
+        self.price = price
+        self.quantity = quantity
         self.log(f"Создан товар: {self.name}, цена: {self.price}")
+
+
 
     def get_total_price(self):
         return self.price * self.quantity
@@ -67,18 +69,6 @@ class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=Mode
 
     def __repr__(self):
         return f"Product('{self.name}', {self.price}, {self.quantity})"
-
-    def set_price(self, price):
-        if price < 0:
-            raise ValidationError("Цена не может быть отрицательной")
-        else:
-            self.price = price
-    def validate(self):
-        if self.price < 0:
-            raise ValueError("Цена не может быть отрицательной")
-        if self.quantity < 0:
-            raise ValueError("Количество не может быть отрицательным")
-        return True
     @classmethod
     def from_dict(cls, data):
         return cls(

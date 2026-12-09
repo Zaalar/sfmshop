@@ -1,6 +1,7 @@
 from src.models.exceptions import ValidationError
+from src.models.metaclasses import ModelMeta
 
-class User:
+class User(metaclass=ModelMeta):
 
     def __init__(self, name, email):
         if "@" not in email:
