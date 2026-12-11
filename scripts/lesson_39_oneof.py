@@ -11,25 +11,37 @@ class OneOf:
     """Дескриптор: разрешает только значения из заданного набора"""
 
     def __init__(self, *allowed):
+        # кто self, кто instance
         self.allowed = set(allowed)
 
     def __set_name__(self, owner, name):
-        self.name = "_" + name
+        # кто self, кто instance
+        self.attr_name = "_" + name
 
     def __get__(self, instance, owner):
+        # кто self, кто instance
         if instance is None:
-            return self.name
-        return getattr(instance, self.name)
+            return self
+        return instance.__dict__[self.attr_name]
 
     def __set__(self, instance, value):
+        # кто self, кто instance
         if value not in self.allowed:
-            raise ValueError(f"недопустимое имя")
-        setattr(instance, self.storage, value)
+            raise ValueError (f"Недопустимое значение: {value}. Разрешено: {self.allowed}")
+        setattr(instance, self.attr_name, value)
 
 
 class Order:
-    # status = OneOf(...)  # объяви поле через дескриптор
+    status = OneOf("new", "paid", "shipped", "cancelled")
 
     def __init__(self, order_id, status):
         self.order_id = order_id
         self.status = status
+        
+order = Order(1, "new")
+print(order.status)          # ожидаем: new
+
+try:
+    Order(2, "unknown")
+except ValueError as e:
+    print(e)                 # текст ошибки с набором разрешённых значений
