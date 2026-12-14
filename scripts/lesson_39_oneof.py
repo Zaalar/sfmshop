@@ -15,20 +15,17 @@ class OneOf:
         self.allowed = set(allowed)
 
     def __set_name__(self, owner, name):
-        # кто self, кто instance
-        self.attr_name = "_" + name
+        self.name = "_" + name
 
     def __get__(self, instance, owner):
-        # кто self, кто instance
         if instance is None:
             return self
-        return instance.__dict__[self.attr_name]
+        return instance.__dict__[self.name]
 
     def __set__(self, instance, value):
-        # кто self, кто instance
         if value not in self.allowed:
-            raise ValueError (f"Недопустимое значение: {value}. Разрешено: {self.allowed}")
-        setattr(instance, self.attr_name, value)
+            raise ValueError(f"Недопустимое значение: {value}. Разрешено: {self.allowed}")
+        instance.__dict__[self.name] = value
 
 
 class Order:
