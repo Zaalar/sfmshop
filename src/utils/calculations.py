@@ -3,6 +3,7 @@ import time
 from collections.abc import Callable, Iterator
 
 from src.models.product import Product
+from src.services.product_calculator import ProductCalculator
 
 
 def measure_time(func):
@@ -20,7 +21,7 @@ def measure_time(func):
 def order_products_gen(orders: list) -> Iterator[float]:
     for order in orders:
         for product in order.products:
-            yield product.get_total_price()
+            yield ProductCalculator.get_total_price(product)
 
 
 @measure_time

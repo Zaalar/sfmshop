@@ -7,7 +7,7 @@ from src.models.exceptions import (
 )
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from src.models.metaclasses import ModelMeta
-from src.models.descriptors import PositiveNumber, CachedProperty
+from src.models.descriptors import PositiveNumber
 from dataclasses import dataclass
 
 class DiscountStrategy(ABC):
@@ -37,11 +37,6 @@ class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=Mode
         self.price = price
         self.quantity = quantity
         self.log(f"Создан товар: {self.name}, цена: {self.price}")
-
-
-
-    def get_total_price(self):
-        return self.price * self.quantity
 
     def __lt__(self, other):
         if not isinstance(other, Product):
@@ -76,17 +71,3 @@ class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=Mode
             price=data["price"],
             quantity=data["quantity"]
             )
-
-    @staticmethod
-    def calculate_discount(price, discount_percent):
-        return price * (1 - discount_percent / 100)
-
-    def calculate_price(self, discount: DiscountStrategy | None = None) -> float:
-        if discount is None:
-            return self.price
-        return discount.apply(self.price)
-
-    @CachedProperty
-    def total_value(self):
-        return self.price * self.quantity
-

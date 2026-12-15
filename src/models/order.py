@@ -5,6 +5,7 @@ from src.models.exceptions import InvalidOrderError
 from src.models.product import Product
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from src.models.metaclasses import ModelMeta
+from src.services.product_calculator import ProductCalculator
 
 
 
@@ -66,7 +67,7 @@ class Order(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelM
 class OrderCalculator:
     @staticmethod
     def calculate_total(order: Order):
-        return sum(item.get_total_price() for item in order.products)
+        return sum(ProductCalculator.get_total_price(item) for item in order.products)
 
  
 class OrderValidator:

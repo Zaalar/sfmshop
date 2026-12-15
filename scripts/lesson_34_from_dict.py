@@ -1,4 +1,5 @@
-from src.models.product import Product
+from src.models.product import PercentDiscount, Product
+from src.services.product_calculator import ProductCalculator
 
 
 
@@ -10,5 +11,5 @@ raw_products = [
 
 for item in raw_products:
     product = Product.from_dict(item)
-    discounted = Product.calculate_discount(product.price, 25)
+    discounted = ProductCalculator.calculate_price(product, PercentDiscount(25))
     print(f"{product.name}: {product.price} -> {discounted} при скидке 25%")
