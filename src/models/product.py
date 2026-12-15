@@ -7,7 +7,7 @@ from src.models.exceptions import (
 )
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from src.models.metaclasses import ModelMeta
-from src.models.descriptors import PositiveNumber
+from src.models.descriptors import PositiveNumber, CachedProperty
 from dataclasses import dataclass
 
 class DiscountStrategy(ABC):
@@ -85,4 +85,8 @@ class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=Mode
         if discount is None:
             return self.price
         return discount.apply(self.price)
+
+    @CachedProperty
+    def total_value(self):
+        return self.price * self.quantity
 
