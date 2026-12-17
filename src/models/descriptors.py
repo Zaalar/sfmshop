@@ -27,3 +27,31 @@ class CachedProperty:
             result = self.func(instance)
             instance.__dict__[self.name] = result
         return instance.__dict__[self.name]
+
+class EmailDescriptor:
+    def __set_name__(self, owner, name):
+        self.name = "_" + name
+
+    def __get__(self, instance, owner):
+        if instance is None:
+            return self
+        return instance.__dict__[self.name]
+
+    def __set__(self, instance, value):
+        if "." not in value and "@" not in value:
+            raise ValueError(f"Неверный формат email")
+        instance.__dict__[self.name] = value
+
+class AgeDescriptor:
+    def __set_name__(self, owner, name):
+        self.name = "_" + name
+
+    def __get__(self, instance, owner):
+        if instance is None:
+            return self
+        return instance.__dict__[self.name]
+
+    def __set__(self, instance, value):
+        if value < 0 or value > 150:
+            raise ValueError(f"Возраст должен быть от 0 до 150")
+        instance.__dict__[self.name] = value
