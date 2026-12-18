@@ -1,6 +1,11 @@
+import json
+from abc import ABC, abstractmethod
 from src.models.product import DiscountStrategy
 from src.models.descriptors import EmailDescriptor, AgeDescriptor, PositiveNumber
 from src.models.mixins import LoggableMixin, SerializableMixin
+from src.models.order import Order, OrderCalculator
+
+
 
 class UserAccount(LoggableMixin, SerializableMixin):
     email = EmailDescriptor()
@@ -16,13 +21,26 @@ class UserAccount(LoggableMixin, SerializableMixin):
         self.balance = balance
         self.orders = []
         self.is_active = True
+        self.log(f"Создана учётная запись: {self.name}")
+
+    def to_json(self):
+        data = {"class": self.__class__.__name__,
+                 "data": {
+                    "email": self.email,
+                    "age": self.age,
+                    "balance": self.balance,
+                    "user_id": self.user_id,
+                    "name": self.name,
+                 }
+                 }
+        return json.dumps(data, ensure_ascii=False)
 
 class UserCalculator():
     @staticmethod
     def calculate_total_spent(user: UserAccount) -> float:
         total = 0
         for order in user.orders:
-            total += order.calculate_total()
+            total += OrderCalculator.calculate_total(order)
         return total
 
     @staticmethod
@@ -39,16 +57,32 @@ class UserValidator():
             raise ValueError("Пользователь должен быть старше 18 лет")
         return True
 
-class UserService():
-    @staticmethod
-    def send_welcome_email(user: UserAccount):
-        """Отправка приветственного email"""
+class NotificationService(ABC):
+    @abstractmethod
+    def send(self, user):
+        pass
+
+class EmailNotification(NotificationService):
+    def send(self, user):
         print(f"Отправка email на {user.email}: Добро пожаловать, {user.name}!")
 
-    @staticmethod
-    def save_to_database(user: UserAccount):
-        """Сохранение в БД"""
-        print(f"Сохранение пользователя {user.user_id} в MySQL")
+class Database(ABC):
+    def save_user(self, user: UserAccount):
+        pass
+
+class PostgresDatabase(Database):
+    def save_user(self, user):
+        print(f"Сохранение пользователя {user.user_id} в PostgreSQL")
+
+class UserService():
+    def __init__(self, notifier: NotificationService, database: Database):
+        self.notifier = notifier
+        self.database = database
+
+    def register_user(self, user: UserAccount):
+        UserValidator.validate_user(user)
+        self.database.save_user(user)
+        self.notifier.send(user)
 
     @staticmethod
     def generate_report(user: UserAccount):
@@ -59,3 +93,4 @@ class UserService():
         report += f"Потрачено: {UserCalculator.calculate_total_spent(user)}\n"
         print(report)
         return report
+
