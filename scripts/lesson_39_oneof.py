@@ -11,7 +11,6 @@ class OneOf:
     """Дескриптор: разрешает только значения из заданного набора"""
 
     def __init__(self, *allowed):
-        # кто self, кто instance
         self.allowed = set(allowed)
 
     def __set_name__(self, owner, name):

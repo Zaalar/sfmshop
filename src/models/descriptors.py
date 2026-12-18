@@ -38,7 +38,7 @@ class EmailDescriptor:
         return instance.__dict__[self.name]
 
     def __set__(self, instance, value):
-        if "." not in value and "@" not in value:
+        if "." not in value or "@" not in value:
             raise ValueError(f"Неверный формат email")
         instance.__dict__[self.name] = value
 

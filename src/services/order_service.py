@@ -1,18 +1,18 @@
-def get_user_balance(user_id):
+def get_user_balance(user_id: int) -> int:
     balance = 1000
     return balance
 
-def save_order_to_db(user_id, items, final_total):
+def save_order_to_db(user_id: int, items: list, final_total: int) -> int:
     return 1
 
-def get_user_email(user_id):
+def get_user_email(user_id: int) -> str:
     email = f"user{user_id}@gmail.com"
     return email
 
-def send_email(user_id, final_total, user_email):
+def send_email(user_id: int, final_total: int, user_email: str) -> tuple:
     return (user_email, f"Заказ #{user_id} оформлен на сумму {final_total}")
 
-def validate_order_data(order_data):
+def validate_order_data(order_data: dict) -> None:
     if not order_data.get("user_id"):
         raise ValueError("Нет user_id")
     if not order_data.get("items"):
@@ -21,7 +21,7 @@ def validate_order_data(order_data):
         raise ValueError("Список товаров пуст")
     
 
-def calculate_order_total(items):
+def calculate_order_total(items: list) -> float:
     total = 0
     for item in items:
         if not item.get("price"):
@@ -35,7 +35,7 @@ def calculate_order_total(items):
         total += item["price"] * item["quantity"]
     return total
 
-def calculate_discount(total):
+def calculate_discount(total: int) -> float:
     discount = 0
     if total > 10000:
         discount = 0.15
@@ -45,23 +45,23 @@ def calculate_discount(total):
         discount = 0.05
     return discount
 
-def check_user_balance(user_id, final_total):
+def check_user_balance(user_id: int, final_total: int) -> float:
     user_balance = get_user_balance(user_id)
     if user_balance < final_total:
         raise ValueError("Недостаточно средств")
     return final_total
     
 
-def create_order(user_id, items, final_total):
+def create_order(user_id: int, items: list, final_total: int) -> int:
     order_id = save_order_to_db(user_id, items, final_total)
     return order_id
 
-def notify_user(user_id, final_total):
+def notify_user(user_id: int, final_total: int) -> str:
     user_email = get_user_email(user_id)
     send_email(user_id, final_total, user_email)
     return user_email
 
-def orders(order_id: int, final_total: int, discount: float, user_id: int, items: list):
+def orders(order_id: int, final_total: int, discount: float, user_id: int, items: list) -> dict:
     order_data = {
         "order_id": order_id,
         "total": final_total,
@@ -71,7 +71,7 @@ def orders(order_id: int, final_total: int, discount: float, user_id: int, items
     }
     return order_data
 
-def process_order(order_data):
+def process_order(order_data: dict) -> dict:
     validate_order_data(order_data)
     total = calculate_order_total(order_data["items"])
     discount = calculate_discount(total)
@@ -81,10 +81,3 @@ def process_order(order_data):
     notify_user(order_data["user_id"],  final_total)
     print(f"Заказ {order_id} обработан: пользователь {order_data["user_id"]}, сумма {final_total}")
     return {"order_id": order_id, "total": final_total, "discount": discount}
-
-# items = [
-#         {"price": 1000, "quantity": 2}, 
-#         {"price": 500,  "quantity": 1},
-#     ]
-# print (orders(1, 500, 1, 1, items))
-# print(f"Заказ {order_id} обработан: пользователь {order_data['user_id']}, сумма {final_total}")
