@@ -5,7 +5,7 @@ from src.models.exceptions import InvalidOrderError
 from src.models.product import Product
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from src.models.metaclasses import ModelMeta
-from src.services.product_calculator import ProductCalculator
+from src.services.order_calculator import OrderCalculator
 
 
 
@@ -22,7 +22,6 @@ class Order(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelM
             self.created_at = created_at
         user_name = self.user.name if self.user is not None else "не указан"
         self.log(f"Создан заказ для {user_name}")
-        self._calculator = OrderCalculator()
 
 
     def __str__(self):
@@ -64,17 +63,3 @@ class Order(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelM
             },
             ensure_ascii=False,
         )
-class OrderCalculator:
-    @staticmethod
-    def calculate_total(order: Order):
-        return sum(ProductCalculator.get_total_price(item) for item in order.products)
-
- 
-class OrderValidator:
-    @staticmethod
-    def validate(order):
-        if not order.products:
-            raise ValueError("Заказ не может быть пустым")
-        if OrderCalculator.calculate_total(order) < 0:
-            raise ValueError("Сумма заказа не может быть отрицательной")
-        return True

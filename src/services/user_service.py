@@ -3,7 +3,8 @@ from abc import ABC, abstractmethod
 from src.models.product import DiscountStrategy
 from src.models.descriptors import EmailDescriptor, AgeDescriptor, PositiveNumber
 from src.models.mixins import LoggableMixin, SerializableMixin
-from src.models.order import Order, OrderCalculator
+from src.models.order import Order
+from src.services.order_calculator import OrderCalculator
 
 
 

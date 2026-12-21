@@ -12,7 +12,8 @@ from src.database.connection import (
     create_order
     )
 from src.models.product import Product
-from src.models.order import Order, OrderCalculator
+from src.models.order import Order
+from src.services.order_calculator import OrderCalculator
 class ProductCreate(BaseModel):
     name: str
     price: float
