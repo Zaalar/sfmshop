@@ -18,3 +18,12 @@ class CardPayment(LoggableMixin, SerializableMixin, Payment):
         return {"type": "CardPayment", "amount": self.amount}
 
 
+class PayPalPayment(Payment):
+    def __init__(self, amount, email):
+        self.amount = amount
+        self.email = email
+
+    def process(self):
+        return f"Оплата PayPal ({self.email}): {self.amount} руб."
+
+
