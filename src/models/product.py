@@ -7,7 +7,7 @@ from src.models.exceptions import (
 )
 from src.models.mixins import LoggableMixin, ValidatableMixin, SerializableMixin
 from src.models.metaclasses import ModelMeta
-from src.models.descriptors import PositiveNumber
+from src.models.descriptors import PositiveNumber, CachedProperty
 from dataclasses import dataclass
 
 class DiscountStrategy(ABC):
@@ -53,15 +53,6 @@ class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=Mode
             f"Товар: {self.name}, Цена: {self.price} руб., Количество: {self.quantity}"
         )
 
-    def reduce_stock(self, requested_quantity):
-        if requested_quantity < 0:
-            raise ValidationError("Запрошенное количество не может быть отрицательным")
-        if requested_quantity > self.quantity:
-            raise InsufficientStockError(
-                f"Товара недостаточно. На складе: {self.quantity}, требуется: {requested_quantity}"
-            )
-        self.quantity -= requested_quantity
-
     def __repr__(self):
         return f"Product('{self.name}', {self.price}, {self.quantity})"
     @classmethod
@@ -71,3 +62,10 @@ class Product(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=Mode
             price=data["price"],
             quantity=data["quantity"]
             )
+
+    @CachedProperty
+    def total_value(self):
+        """Вычисляемое свойство с кэшированием"""
+        print("Вычисление total_value...")
+        return self.price * self.quantity
+

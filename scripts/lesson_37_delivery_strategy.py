@@ -6,7 +6,7 @@ class DeliveryStrategy(ABC):
     """Абстракция стоимости доставки (OCP)"""
     @abstractmethod
     def cost(self, order_sum: float) -> float:
-        ...
+        pass
 
 
 class PickupDelivery(DeliveryStrategy):

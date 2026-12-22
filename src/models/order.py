@@ -29,7 +29,7 @@ class Order(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelM
         return f"Заказ пользователя {user_name} на сумму {OrderCalculator.calculate_total(self)} руб."
 
     def __lt__(self, other):
-        return self.created_at < other.created_at
+        return self.order_id < other.order_id
 
     def __eq__(self, other):
         if not isinstance(other, Order):
@@ -39,6 +39,15 @@ class Order(LoggableMixin, ValidatableMixin, SerializableMixin, metaclass=ModelM
     def __iter__(self):
         return iter(self.products)
 
+    def __len__(self):
+        return len(self.products)
+
+    def __contains__(self, item):
+        return item in self.products
+
+    def __add__(self, other):
+        new_items = self.products + other.products
+        return Order(new_items, self.order_id)
 
     def add_product(self, product):
         if not isinstance(product, Product):
