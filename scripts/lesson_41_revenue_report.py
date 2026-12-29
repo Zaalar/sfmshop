@@ -1,8 +1,6 @@
 # Файл scripts/lesson_41_revenue_report.py
 import sqlite3
 
-import sqlite3
-
 
 def setup_database():
     conn = sqlite3.connect(":memory:")
@@ -69,16 +67,19 @@ def seed(conn):
             )
 
 def report(conn):
-    conn.execute(
+    rows = conn.execute(
         """
-        SELECT users.user_name
-        SUM(products.ptice * orders.quantity)
+        SELECT users.name, SUM(products.price * orders.quantity)
+        FROM users
         LEFT JOIN orders ON orders.user_id = users.id
-        LEFT JOIN orders ON orders.product_id = products.id
-        GROUP BY users.user_name
+        LEFT JOIN products ON products.id = orders.product_id
+        GROUP BY users.name
+        ORDER BY SUM(products.price * orders.quantity) DESC
 """
     ).fetchall()
-    ...
+    for name, revenue in rows:
+        print(f"{name}: {revenue:.2f}")
+
 
 
 if __name__ == "__main__":

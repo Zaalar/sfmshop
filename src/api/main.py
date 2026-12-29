@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from contextlib import asynccontextmanager
-from src.database.connection import (
+from src.database.queries import (
     connect_to_db,
     count_products, 
     get_products_page, 
