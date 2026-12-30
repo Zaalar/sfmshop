@@ -1,3 +1,4 @@
+import time
 from src.database.connection import get_connection
 import psycopg2
 from psycopg2.extensions import ISOLATION_LEVEL_REPEATABLE_READ
@@ -76,3 +77,34 @@ def critical_financial_operation(from_user_id, to_user_id, amount):
             if cur.fetchone()[0] < 0:
                 raise ValueError("Недостаточно средств")
             return True
+
+def measure_index_performance():
+    """Измерение производительности запросов с индексами"""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            start_time_1 = time.perf_counter()
+            cur.execute(
+            "SELECT * FROM products WHERE name = %s",
+            ("Ноутбук",)
+        )
+            order1 = cur.fetchall()
+            end_time_1 = time.perf_counter()
+            execution_time_1 = end_time_1 - start_time_1
+            print(f"время без индекса - {execution_time_1}")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);")
+            start_time_2 = time.perf_counter()
+            cur.execute(
+            "SELECT * FROM products WHERE name = %s",
+            ("Ноутбук",)
+        )
+            order2 = cur.fetchall()
+            end_time_2 = time.perf_counter()
+            execution_time_2 = end_time_2 - start_time_2
+            print(f"время с индексом - {execution_time_2}")
+            result = execution_time_1 / execution_time_2
+            print(f"коэффициент - {result:.2f}")
+            print("Замечание: на малой таблице замер искажают прогрев кэша "
+                  "(второй запрос читает из памяти) и то, что планировщик "
+                  "postgres может выбрать Seq Scan вместо Index Scan - "
+                  "читать всю маленькую таблицу дешевле, чем лазить в индекс.")
+            return result
