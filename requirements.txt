@@ -4,3 +4,4 @@ python-dotenv
 fastapi[standard]
 uvicorn
 pydantic
+sqlalchemy
